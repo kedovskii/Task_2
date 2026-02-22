@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+allure-results/*-result.json
+allure-results/*-container.json
