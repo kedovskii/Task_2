@@ -78,3 +78,21 @@ def ingredients(order_api):
     """Получение списка ингредиентов из API."""
     response = order_api.get_ingredients()
     return response.json()["data"]
+
+
+@pytest.fixture
+def user_cleanup(user_api):
+    tokens_to_delete = []
+    def register_token(response):
+        """Регистрирует токен из ответа для последующего удаления."""
+        if response and response.status_code == 200:
+            token = response.json().get("accessToken")
+            if token:
+                tokens_to_delete.append(token)
+        return response
+
+    yield register_token
+
+    # Cleanup: удаляем всех созданных пользователей
+    for token in tokens_to_delete:
+        user_api.delete_user(token)
